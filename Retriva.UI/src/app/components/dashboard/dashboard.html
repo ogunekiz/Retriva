@@ -1,0 +1,62 @@
+<div class="dashboard-wrapper">
+  <header class="dashboard-header">
+    <div class="logo">Retriva RAG Panel</div>
+    <div class="user-info">
+      Giriş Yapan: <strong>{{ username }}</strong> (Departman: <span class="badge">{{ departmentName }}</span>)
+      <button class="btn-logout" (click)='onLogout()'>Çıkış Yap</button>
+    </div>
+  </header>
+
+  <main class="dashboard-main">
+    
+    <section class="panel-section upload-panel">
+      <h3>Döküman Bilgi Havuzu (Ingestion)</h3>
+      <p class="subtitle">Sisteme yüklediğiniz PDF veya Excel dosyaları anında lokal embedding modeliniz ile vektörleştirilerek Postgres'e kaydedilir.</p>
+      
+      <div class="card">
+        <div class="form-group">
+          <label>Dosya Seçin (PDF / Excel)</label>
+          <input type="file" (change)="onFileSelected($event)" accept=".pdf, .xlsx, .xls">
+        </div>
+
+        <div class="form-group">
+          <label>Hedef Departman Yetki Sınırı</label>
+          <select [(ngModel)]="targetDepartment">
+            <option [value]="1">İnsan Kaynakları (HR)</option>
+            <option [value]="2">Muhasebe & Finans (Finance)</option>
+            <option [value]="3">Bilgi Teknolojileri (IT)</option>
+          </select>
+        </div>
+
+        <button class="btn-primary" (click)="onUpload()">Vektör Veritabanına Gönder</button>
+        
+        <div *ngIf="uploadMessage" class="info-box">
+          {{ uploadMessage }}
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-section chat-panel">
+      <h3>Retriva Akıllı RAG Arama</h3>
+      <p class="subtitle">Sorularınız önce anlamsal olarak Redis Cache'te taranır. İlk kez soruluyorsa departman sınırınız dahilinde dökümanlar taranıp Gemini'ye iletilir.</p>
+
+      <div class="chat-box">
+        <div class="chat-messages">
+          <div *ngFor="let chat of chatHistory" class="chat-bubble-pair">
+            <div class="bubble question"><strong>Soru:</strong> {{ chat.q }}</div>
+            <div class="bubble answer">
+              <strong>Cevap:</strong> {{ chat.a }}
+              <span *ngIf="chat.source" class="source-tag">Kaynak: {{ chat.source }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input-area">
+          <input type="text" [(ngModel)]="question" placeholder="Departman verileriniz hakkında bir soru sorun..." (keyup.enter)="onAsk()">
+          <button [disabled]="isChatLoading" (click)="onAsk()">Sor</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>

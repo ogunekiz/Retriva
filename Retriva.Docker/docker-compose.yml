@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: retriva_rag_postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: rag_user
+      POSTGRES_PASSWORD: rag_password
+      POSTGRES_DB: rag_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - rag_network
+    restart: always
+
+  redis:
+    image: redis/redis-stack:latest
+    container_name: retriva_rag_redis
+    ports:
+      - "6379:6379"
+      - "8001:8001"
+    volumes:
+      - redis_data:/data
+    networks:
+      - rag_network
+    restart: always
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: retriva_rag_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - rag_network
+    restart: always
+
+volumes:
+  postgres_data:
+  redis_data:
+  ollama_data:
+
+networks:
+  rag_network:
+    driver: bridge
