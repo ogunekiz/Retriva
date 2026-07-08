@@ -64,7 +64,7 @@ Retriva.API/appsettings.json dosyasını kendi ortamınıza göre düzenleyin:
 ```bash
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Database=RetrivaDb;Username=postgres;Password=YOUR_PASSWORD"
+    "DefaultConnection": "Host=localhost;Port=5432;Database=rag_db;Username=rag_user;Password=your_password"
   },
   "AIConfig": {
     "IsUseLocalLLM": true, 
